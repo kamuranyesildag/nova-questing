@@ -20,7 +20,7 @@ import NotFound from "@/pages/not-found";
 
 function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
-  const { data: profile, isLoading: profileLoading, error } = useProfile();
+  const { data: profile, isLoading: profileLoading } = useProfile();
 
   if (authLoading || (isAuthenticated && profileLoading)) {
     return (
@@ -31,7 +31,7 @@ function ProtectedRoute({ component: Component }: { component: React.ComponentTy
   }
 
   if (!isAuthenticated) {
-    return <Landing />;
+    return <Redirect to="/auth" />;
   }
 
   // If user is authenticated but has no profile (and no 401 error), redirect to onboarding
@@ -49,8 +49,8 @@ function OnboardingRoute() {
 
   if (authLoading) return null;
 
-  if (!isAuthenticated) return <Redirect to="/" />;
-  if (profile) return <Redirect to="/" />; // Already has profile
+  if (!isAuthenticated) return <Redirect to="/auth" />;
+  if (profile) return <Redirect to="/dashboard" />; // Already has profile
 
   return <Onboarding />;
 }
@@ -59,14 +59,16 @@ function Router() {
   return (
     <Layout>
       <Switch>
-        <Route path="/" component={() => <ProtectedRoute component={Dashboard} />} />
+        <Route path="/" component={Landing} />
+        <Route path="/auth" component={Landing} />
+        
+        <Route path="/dashboard" component={() => <ProtectedRoute component={Dashboard} />} />
         <Route path="/tasks" component={() => <ProtectedRoute component={Tasks} />} />
         <Route path="/shop" component={() => <ProtectedRoute component={Shop} />} />
         <Route path="/leaderboard" component={() => <ProtectedRoute component={Leaderboard} />} />
         <Route path="/profile" component={() => <ProtectedRoute component={Profile} />} />
         
         <Route path="/onboarding" component={OnboardingRoute} />
-        <Route path="/auth" component={Landing} />
         
         <Route component={NotFound} />
       </Switch>
